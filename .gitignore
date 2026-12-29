@@ -1,0 +1,6 @@
+
+.fss-cloud-session.json
+
+node_modules/
+.env
+*.bak*

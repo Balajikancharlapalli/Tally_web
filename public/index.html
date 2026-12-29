@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TallyWeb — Ledgers & Vouchers</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">₹</span>
+        <div>
+          <h1>TallyWeb</h1>
+          <small>MySQL Accounting</small>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-btn" data-tab="ledgers">Ledgers</button>
+        <button class="nav-btn" data-tab="vouchers">Vouchers</button>
+        <button class="nav-btn" data-tab="daybook">Day Book</button>
+      </nav>
+
+      <div class="db-status" id="dbStatus">
+        <span class="dot"></span>
+        <span>Checking DB...</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h2 id="pageTitle">Dashboard</h2>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" onclick="switchTab('ledgers')">+ New Ledger</button>
+          <button class="btn btn-primary" onclick="switchTab('vouchers')">+ New Voucher</button>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- DASHBOARD TAB -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Ledgers</span>
+            <strong class="stat-value" id="statLedgers">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Vouchers</span>
+            <strong class="stat-value" id="statVouchers">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Transaction Volume</span>
+            <strong class="stat-value" id="statVolume">₹0.00</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Vouchers</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Voucher No</th>
+                  <th>Type</th>
+                  <th>Particulars</th>
+                  <th class="text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="recentVouchersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEDGERS TAB -->
+      <section id="tab-ledgers" class="tab-panel">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Create New Ledger</h3>
+            <form id="ledgerForm">
+              <div class="form-group">
+                <label>Ledger Name *</label>
+                <input type="text" id="ledgerName" placeholder="e.g. ABC Traders" required />
+              </div>
+              <div class="form-group">
+                <label>Account Group *</label>
+                <select id="ledgerGroup" required></select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Opening Balance</label>
+                  <input type="number" step="0.01" min="0" id="ledgerOpening" value="0.00" />
+                </div>
+                <div class="form-group">
+                  <label>Dr / Cr</label>
+                  <select id="ledgerOpeningType">
+                    <option value="Dr">Dr</option>
+                    <option value="Cr">Cr</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>GSTIN (Optional)</label>
+                  <input type="text" id="ledgerGstin" placeholder="22AAAAA0000A1Z5" />
+                </div>
+                <div class="form-group">
+                  <label>Phone (Optional)</label>
+                  <input type="text" id="ledgerPhone" placeholder="+91 9876543210" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Email (Optional)</label>
+                <input type="email" id="ledgerEmail" placeholder="accounts@example.com" />
+              </div>
+              <div class="form-group">
+                <label>Address (Optional)</label>
+                <textarea id="ledgerAddress" rows="2" placeholder="Billing address..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Save Ledger</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>All Ledgers & Balances</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Group</th>
+                    <th class="text-right">Current Balance</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VOUCHERS TAB -->
+      <section id="tab-vouchers" class="tab-panel">
+        <div class="card">
+          <h3>Create Double-Entry Voucher</h3>
+          <form id="voucherForm">
+            <div class="form-row-3">
+              <div class="form-group">
+                <label>Voucher Type *</label>
+                <select id="voucherType" required>
+                  <option value="Payment">Payment</option>
+                  <option value="Receipt">Receipt</option>
+                  <option value="Contra">Contra</option>
+                  <option value="Journal">Journal</option>
+                  <option value="Sales">Sales</option>
+                  <option value="Purchase">Purchase</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Voucher No *</label>
+                <input type="text" id="voucherNo" placeholder="e.g. VCH-001" required />
+              </div>
+              <div class="form-group">
+                <label>Date *</label>
+                <input type="date" id="voucherDate" required />
+              </div>
+            </div>
+
+            <div class="entries-section">
+              <div class="entries-header">
+                <h4>Voucher Entries (Dr must equal Cr)</h4>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="addEntryRow()">+ Add Row</button>
+              </div>
+              <div id="entriesContainer"></div>
+              <div class="totals-bar">
+                <span>Total Dr: <strong id="totalDr">₹0.00</strong></span>
+                <span>Total Cr: <strong id="totalCr">₹0.00</strong></span>
+                <span id="balanceStatus" class="badge badge-warn">Unbalanced</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Narration</label>
+              <textarea id="voucherNarration" rows="2" placeholder="Being..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Voucher</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- DAY BOOK TAB -->
+      <section id="tab-daybook" class="tab-panel">
+        <div class="card">
+          <h3>Day Book (All Vouchers)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Voucher No</th>
+                  <th>Type</th>
+                  <th>Entries</th>
+                  <th>Narration</th>
+                  <th class="text-right">Amount</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="daybookBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
